@@ -1,0 +1,6 @@
+{
+  "name": "VRAM Calculator — Global GPU & LLM Memory Estimator",
+  "description": "Calculate exact VRAM requirements, tokens per second, KV cache size, and cloud vs. local running costs for open LLMs, image, video, and fine-tuning workloads across GPUs and Apple Silicon.",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}

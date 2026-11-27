@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>VRAM Calculator: Will This LLM Run on My GPU or Mac?</title>
+    <meta
+      name="description"
+      content="Calculate exact VRAM memory, tokens/sec speed, KV cache, and running costs for open LLMs, image, video, and fine-tuning across NVIDIA, AMD, and Apple Silicon."
+    />
+    <meta name="robots" content="index, follow" />
+    <meta name="theme-color" content="#F5821F" />
+
+    <!-- OpenGraph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="VRAM Calculator" />
+    <meta property="og:title" content="VRAM Calculator: Will This LLM Run on My GPU or Mac?" />
+    <meta
+      property="og:description"
+      content="Choose your GPU or Mac and any open AI model to see exact VRAM usage, token generation speed, RAM spill, and deployment commands."
+    />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:locale:alternate" content="zh_CN" />
+    <meta property="og:locale:alternate" content="ja_JP" />
+    <meta property="og:locale:alternate" content="es_ES" />
+    <meta property="og:locale:alternate" content="de_DE" />
+    <meta property="og:locale:alternate" content="fr_FR" />
+
+    <!-- Twitter / X -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="VRAM Calculator: Will This LLM Run on My GPU or Mac?" />
+    <meta
+      name="twitter:description"
+      content="Instant VRAM sizing, KV cache breakdown, tok/s speed estimates, and local vs. cloud cost comparison for open AI models."
+    />
+
+    <!-- Multilingual alternate & canonical links are injected dynamically with absolute origins at edge/server and runtime -->
+
+    <!-- Typography: Plus Jakarta Sans + DM Sans + JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Schema.org Structured Data (WebApplication + FAQPage) -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebApplication",
+            "name": "VRAM Calculator",
+            "applicationCategory": "DeveloperApplication",
+            "operatingSystem": "All",
+            "inLanguage": ["en", "zh", "ja", "es", "de", "fr"],
+            "description": "Interactive GPU and unified memory VRAM calculator for open LLMs, image generation, video generation, and LoRA/QLoRA fine-tuning.",
+            "offers": {
+              "@type": "Offer",
+              "price": "0",
+              "priceCurrency": "USD"
+            }
+          },
+          {
+            "@type": "FAQPage",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "How much VRAM do I need to run an LLM?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Roughly 0.6 GB per billion parameters at 4-bit quantization, plus KV cache context memory. An 8B model fits comfortably in 8 GB, 27B–32B models want 24 GB, and a dense 70B model needs around 48 GB."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Which quantization should I use?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Use 4-bit (Q4_K_M) as the practical baseline unless you have spare VRAM for 6-bit or 8-bit. Small models degrade faster below 4-bit, while 100B+ models hold up better."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Why can my Mac only use part of its memory?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "macOS reserves roughly 25% of unified memory for the operating system by default, leaving ~75% available to the GPU. You can adjust the wired limit temporarily with sudo sysctl iogpu.wired_limit_mb=<MB>."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    </script>
+  </head>
+  <body class="bg-[#F9FAFB] text-[#18181B] antialiased selection:bg-[#F5821F]/20 selection:text-[#18181B]">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
