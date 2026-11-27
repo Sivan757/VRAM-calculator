@@ -203,6 +203,34 @@ export interface TranslationDict {
   faqs: FaqItem[];
   footerTagline: string;
   footerCloudflareNote: string;
+  // Quick vs Advanced & Model Hub keys
+  configQuick: string;
+  configAdvanced: string;
+  quickSubtitle: string;
+  quickStepGpu: string;
+  quickStepModel: string;
+  quickStepQuant: string;
+  quickStepContext: string;
+  deployVerdictTitle: string;
+  modelHubLookupToggle: string;
+  modelHubPlaceholder: string;
+  modelScopeLabel: string;
+  huggingFaceLabel: string;
+  modelCapabilityLabel: string;
+  openAdvancedHint: string;
+  navGuide: string;
+  kindAll: string;
+  kindLlm: string;
+  kindEmbedding: string;
+  kindReranker: string;
+  advancedSettings: string;
+  browseCatalog: string;
+  testInCalculator: string;
+  exportCatalogJson: string;
+  tabWorkload: string;
+  tabImport: string;
+  tabCost: string;
+  copiedToast: string;
 }
 
 export const TRANSLATIONS: Record<Locale, TranslationDict> = {
@@ -432,6 +460,33 @@ export const TRANSLATIONS: Record<Locale, TranslationDict> = {
     ],
     footerTagline: 'Open AI hardware sizing & VRAM reference for global developers.',
     footerCloudflareNote: 'Cloudflare Workers Edge-Ready · Multilingual SEO · Deterministic Math',
+    configQuick: 'Quick Check',
+    configAdvanced: 'Advanced',
+    quickSubtitle: 'Pick GPU, model, quantization, and context window to check instantly if it can deploy.',
+    quickStepGpu: '1. Graphics card / Device',
+    quickStepModel: '2. Open-source model',
+    quickStepQuant: '3. Quantization',
+    quickStepContext: '4. Context window',
+    deployVerdictTitle: 'Deployment Check',
+    modelHubLookupToggle: 'Import from Hugging Face or ModelScope',
+    modelHubPlaceholder: 'owner/model or paste Hugging Face / ModelScope URL',
+    modelScopeLabel: 'ModelScope',
+    huggingFaceLabel: 'Hugging Face',
+    modelCapabilityLabel: 'Best for',
+    openAdvancedHint: 'Need multi-chat concurrency, RAM spill, image/video, or cost math? Switch to Advanced.',
+    navGuide: 'Math & FAQ',
+    kindAll: 'All',
+    kindLlm: 'LLM',
+    kindEmbedding: 'Embedding',
+    kindReranker: 'Reranker',
+    advancedSettings: 'Advanced',
+    browseCatalog: 'Browse full catalog',
+    testInCalculator: 'Check deploy',
+    exportCatalogJson: 'Export JSON',
+    tabWorkload: 'Engine & Mode',
+    tabImport: 'Import Model',
+    tabCost: 'Cost',
+    copiedToast: 'Copied to clipboard',
   },
 
   zh: {
@@ -654,6 +709,33 @@ export const TRANSLATIONS: Record<Locale, TranslationDict> = {
     ],
     footerTagline: '面向全球开发者的开源 AI 硬件选型与显存计算平台。',
     footerCloudflareNote: '支持 Cloudflare Workers 边缘交付 · 多语言 SEO 优化 · 确定性算法',
+    configQuick: '简洁配置',
+    configAdvanced: '完整配置',
+    quickSubtitle: '只需选择显卡、模型、量化精度与上下文窗口，立即判断是否可稳定部署。',
+    quickStepGpu: '1. 选择显卡 / 设备',
+    quickStepModel: '2. 选择开源模型',
+    quickStepQuant: '3. 量化精度',
+    quickStepContext: '4. 上下文窗口',
+    deployVerdictTitle: '部署可行性评估',
+    modelHubLookupToggle: '从 Hugging Face 或 ModelScope 魔搭导入模型',
+    modelHubPlaceholder: '输入 owner/model，或直接粘贴 Hugging Face / ModelScope 链接',
+    modelScopeLabel: 'ModelScope 魔搭',
+    huggingFaceLabel: 'Hugging Face',
+    modelCapabilityLabel: '适用场景',
+    openAdvancedHint: '需要设置推理框架、内存溢出、多并发、生图/视频或电费对比？切换至完整配置。',
+    navGuide: '原理与问答',
+    kindAll: '全部',
+    kindLlm: '对话大模型',
+    kindEmbedding: '嵌入模型',
+    kindReranker: '重排模型',
+    advancedSettings: '高级设置',
+    browseCatalog: '浏览完整模型库',
+    testInCalculator: '测试部署',
+    exportCatalogJson: '导出 JSON 目录',
+    tabWorkload: '引擎与模式',
+    tabImport: '导入模型',
+    tabCost: '成本估算',
+    copiedToast: '已复制到剪贴板',
   },
 
   ja: {
@@ -876,6 +958,33 @@ export const TRANSLATIONS: Record<Locale, TranslationDict> = {
     ],
     footerTagline: '世界中の開発者のためのオープンAIハードウェア＆VRAM計算ツール。',
     footerCloudflareNote: 'Cloudflare Workers エッジ対応 · 多言語SEO · 決定論的計算',
+    configQuick: 'シンプル設定',
+    configAdvanced: '詳細設定',
+    quickSubtitle: 'GPU・モデル・量子化・コンテキスト長を選ぶだけで、デプロイ可否を即座に判定します。',
+    quickStepGpu: '1. GPU / デバイス',
+    quickStepModel: '2. オープンモデル',
+    quickStepQuant: '3. 量子化精度',
+    quickStepContext: '4. コンテキスト長',
+    deployVerdictTitle: 'デプロイ可否判定',
+    modelHubLookupToggle: 'Hugging Face または ModelScope からインポート',
+    modelHubPlaceholder: 'owner/model または Hugging Face / ModelScope のURLを入力',
+    modelScopeLabel: 'ModelScope',
+    huggingFaceLabel: 'Hugging Face',
+    modelCapabilityLabel: '得意な用途',
+    openAdvancedHint: 'RAMオフロード・同時実行・画像/動画・電気代比較を使う場合は詳細設定へ。',
+    navGuide: '計算式とFAQ',
+    kindAll: 'すべて',
+    kindLlm: 'LLM',
+    kindEmbedding: '埋め込み',
+    kindReranker: 'リランカー',
+    advancedSettings: '詳細設定',
+    browseCatalog: 'モデル一覧を見る',
+    testInCalculator: '検証する',
+    exportCatalogJson: 'JSON書き出し',
+    tabWorkload: 'エンジン・モード',
+    tabImport: 'モデル読込',
+    tabCost: 'コスト',
+    copiedToast: 'コピーしました',
   },
 
   es: {
@@ -1099,6 +1208,33 @@ export const TRANSLATIONS: Record<Locale, TranslationDict> = {
     ],
     footerTagline: 'Calculadora abierta de VRAM y dimensionamiento de hardware IA.',
     footerCloudflareNote: 'Listo para Cloudflare Workers · SEO Multilingüe · Cálculo Determinista',
+    configQuick: 'Modo Rápido',
+    configAdvanced: 'Avanzado',
+    quickSubtitle: 'Elige GPU, modelo, cuantización y contexto para saber al instante si puedes desplegarlo.',
+    quickStepGpu: '1. GPU / Dispositivo',
+    quickStepModel: '2. Modelo abierto',
+    quickStepQuant: '3. Cuantización',
+    quickStepContext: '4. Ventana de contexto',
+    deployVerdictTitle: 'Evaluación de despliegue',
+    modelHubLookupToggle: 'Importar desde Hugging Face o ModelScope',
+    modelHubPlaceholder: 'owner/model o pega una URL de Hugging Face / ModelScope',
+    modelScopeLabel: 'ModelScope',
+    huggingFaceLabel: 'Hugging Face',
+    modelCapabilityLabel: 'Ideal para',
+    openAdvancedHint: '¿Necesitas desbordamiento a RAM, concurrencia, imagen/video o costos? Usa el modo Avanzado.',
+    navGuide: 'Guía y FAQ',
+    kindAll: 'Todos',
+    kindLlm: 'LLM',
+    kindEmbedding: 'Embedding',
+    kindReranker: 'Reranker',
+    advancedSettings: 'Avanzado',
+    browseCatalog: 'Ver catálogo completo',
+    testInCalculator: 'Probar',
+    exportCatalogJson: 'Exportar JSON',
+    tabWorkload: 'Motor y Modo',
+    tabImport: 'Importar',
+    tabCost: 'Costo',
+    copiedToast: 'Copiado al portapapeles',
   },
 
   de: {
@@ -1322,6 +1458,33 @@ export const TRANSLATIONS: Record<Locale, TranslationDict> = {
     ],
     footerTagline: 'Offener VRAM- & KI-Hardware-Rechner für Entwickler weltweit.',
     footerCloudflareNote: 'Cloudflare Workers Edge-Ready · Mehrsprachiges SEO · Deterministische Berechnung',
+    configQuick: 'Schnellcheck',
+    configAdvanced: 'Erweitert',
+    quickSubtitle: 'GPU, Modell, Quantisierung und Kontext wählen, um sofort die Deploybarkeit zu prüfen.',
+    quickStepGpu: '1. Grafikkarte / Gerät',
+    quickStepModel: '2. Open-Source-Modell',
+    quickStepQuant: '3. Quantisierung',
+    quickStepContext: '4. Kontextfenster',
+    deployVerdictTitle: 'Deployment-Prüfung',
+    modelHubLookupToggle: 'Von Hugging Face oder ModelScope importieren',
+    modelHubPlaceholder: 'owner/model oder Hugging Face / ModelScope URL einfügen',
+    modelScopeLabel: 'ModelScope',
+    huggingFaceLabel: 'Hugging Face',
+    modelCapabilityLabel: 'Ideal für',
+    openAdvancedHint: 'RAM-Offloading, parallele Chats, Bild/Video oder Stromkosten? Auf Erweitert wechseln.',
+    navGuide: 'Formeln & FAQ',
+    kindAll: 'Alle',
+    kindLlm: 'LLM',
+    kindEmbedding: 'Embedding',
+    kindReranker: 'Reranker',
+    advancedSettings: 'Erweitert',
+    browseCatalog: 'Alle Modelle ansehen',
+    testInCalculator: 'Prüfen',
+    exportCatalogJson: 'JSON exportieren',
+    tabWorkload: 'Engine & Modus',
+    tabImport: 'Importieren',
+    tabCost: 'Kosten',
+    copiedToast: 'In die Zwischenablage kopiert',
   },
 
   fr: {
@@ -1545,6 +1708,33 @@ export const TRANSLATIONS: Record<Locale, TranslationDict> = {
     ],
     footerTagline: 'Dimensionnement matériel IA et calculateur VRAM pour développeurs.',
     footerCloudflareNote: 'Prêt pour Cloudflare Workers · SEO Multilingue · Calcul Déterministe',
+    configQuick: 'Mode Rapide',
+    configAdvanced: 'Avancé',
+    quickSubtitle: 'Choisissez GPU, modèle, quantification et contexte pour vérifier immédiatement le déploiement.',
+    quickStepGpu: '1. Carte graphique / Appareil',
+    quickStepModel: '2. Modèle open-source',
+    quickStepQuant: '3. Quantification',
+    quickStepContext: '4. Fenêtre de contexte',
+    deployVerdictTitle: 'Vérification du déploiement',
+    modelHubLookupToggle: 'Importer depuis Hugging Face ou ModelScope',
+    modelHubPlaceholder: 'owner/model ou collez une URL Hugging Face / ModelScope',
+    modelScopeLabel: 'ModelScope',
+    huggingFaceLabel: 'Hugging Face',
+    modelCapabilityLabel: 'Idéal pour',
+    openAdvancedHint: 'Besoin de RAM spill, chats simultanés, image/vidéo ou coûts ? Passez en mode Avancé.',
+    navGuide: 'Formules & FAQ',
+    kindAll: 'Tous',
+    kindLlm: 'LLM',
+    kindEmbedding: 'Embedding',
+    kindReranker: 'Reranker',
+    advancedSettings: 'Avancé',
+    browseCatalog: 'Voir le catalogue',
+    testInCalculator: 'Tester',
+    exportCatalogJson: 'Exporter JSON',
+    tabWorkload: 'Moteur & Mode',
+    tabImport: 'Importer',
+    tabCost: 'Coût',
+    copiedToast: 'Copié dans le presse-papiers',
   },
 };
 

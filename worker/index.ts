@@ -22,6 +22,11 @@ import {
   resolveLocale,
   type Locale,
 } from '../src/i18n/translations';
+import {
+  fetchLiveHubModelSpec,
+  fetchLiveOfficialReleases,
+  searchLiveHubModels,
+} from '../src/lib/hub-parser';
 
 export interface Env {
   ASSETS: {
@@ -95,7 +100,7 @@ export default {
       try {
         const body = (await request.json()) as Record<string, unknown>;
         const hardware = getHardwareById(String(body.hardwareId ?? 'rtx-5090'));
-        const model = getLLMById(String(body.modelId ?? 'qwen3.5-27b'));
+        const model = getLLMById(String(body.modelId ?? 'qwen3.8-27b'));
         if (!hardware || !model) {
           return jsonResponse({ error: 'Unknown hardwareId or modelId' }, 400, 'no-store');
         }
@@ -122,66 +127,42 @@ export default {
       }
     }
 
-    // 4. Edge Hugging Face config.json Lookup (cached at edge for 24h)
+    // 4. Edge Hugging Face & ModelScope exact safetensors + config.json lookup (cached at edge for 24h)
     if (pathname === '/api/hf-model') {
-      const repo = (url.searchParams.get('repo') ?? '').trim();
-      if (!/^[a-zA-Z0-9._-]+\/[a-zA-Z0-9._-]+$/.test(repo)) {
-        return jsonResponse({ error: 'Invalid repo format' }, 400, 'no-store');
+      const rawRepo = (url.searchParams.get('repo') ?? '').trim();
+      const source = (url.searchParams.get('source') ?? 'hf').toLowerCase() === 'modelscope' ? 'modelscope' : 'hf';
+      const result = await fetchLiveHubModelSpec(rawRepo, source);
+      if (!result.spec) {
+        return jsonResponse({ error: result.error }, result.status, 'no-store');
       }
-      try {
-        const res = await fetch(`https://huggingface.co/${repo}/raw/main/config.json`, {
-          headers: { Accept: 'application/json' },
-        });
-        if (!res.ok) {
-          return jsonResponse({ error: 'Model config.json not found' }, 404, 'public, max-age=300');
-        }
-        const cfg = (await res.json()) as Record<string, unknown>;
-        const layers = Number(cfg.num_hidden_layers) || 32;
-        const hidden = Number(cfg.hidden_size) || 4096;
-        const intermediate = Number(cfg.intermediate_size) || hidden * 3;
-        const heads = Number(cfg.num_attention_heads) || 32;
-        const kvHeads = Number(cfg.num_key_value_heads) || Math.min(8, heads);
-        const headDim = Number(cfg.head_dim) || Math.round(hidden / Math.max(1, heads));
-        const vocab = Number(cfg.vocab_size) || 128000;
-        const maxContext = Number(cfg.max_position_embeddings) || 131072;
-        const numExperts = Number(cfg.num_local_experts || cfg.n_routed_experts) || 1;
-        const activeExperts = Number(cfg.num_experts_per_tok) || 1;
-        const attnPerLayer = 2 * hidden * hidden + 2 * hidden * (kvHeads * headDim);
-        const ffnPerLayer = 3 * hidden * intermediate * numExperts;
-        const activeFfnPerLayer = 3 * hidden * intermediate * Math.min(numExperts, activeExperts);
-        const embedParams = vocab * hidden * 2;
-        const totalParamsB = Math.max(
-          0.5,
-          Math.round(((layers * (attnPerLayer + ffnPerLayer) + embedParams) / 1e9) * 10) / 10
-        );
-        const activeParamsB = Math.max(
-          0.5,
-          Math.round(((layers * (attnPerLayer + activeFfnPerLayer) + embedParams) / 1e9) * 10) / 10
-        );
+      return jsonResponse(result.spec, 200, 'public, max-age=86400, s-maxage=86400');
+    }
 
-        return jsonResponse(
-          {
-            id: `hf-${repo.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`,
-            name: repo.split('/')[1].replace(/[-_]+/g, ' '),
-            family: repo.split('/')[0],
-            totalParamsB,
-            activeParamsB,
-            layers,
-            kvHeads,
-            headDim,
-            maxContext: Math.min(262144, Math.max(4096, maxContext)),
-            nativePrecision: 'BF16',
-            license: 'Hugging Face',
-            ollamaTag: repo.split('/')[1].toLowerCase(),
-            hfRepo: repo,
-            scores: { chat: 4, coding: 4, agents: 4, docs: 4 },
-          },
-          200,
-          'public, max-age=86400, s-maxage=86400'
-        );
-      } catch {
-        return jsonResponse({ error: 'Upstream Hugging Face unreachable' }, 502, 'no-store');
+    // 4b. Edge real-time Hub search across Hugging Face models
+    if (pathname === '/api/hub-search') {
+      const q = (url.searchParams.get('q') ?? '').trim();
+      const author = (url.searchParams.get('author') ?? '').trim() || undefined;
+      const limit = Math.min(30, Math.max(4, Number(url.searchParams.get('limit')) || 14));
+      if (!q && !author) {
+        return jsonResponse({ error: 'Provide q or author' }, 400, 'no-store');
       }
+      const items = await searchLiveHubModels(q, author, limit);
+      return jsonResponse(
+        { updatedAt: new Date().toISOString(), items },
+        200,
+        'public, max-age=300, s-maxage=900, stale-while-revalidate=3600'
+      );
+    }
+
+    // 4c. Edge real-time official releases across open-weight labs (1h CDN cache)
+    if (pathname === '/api/live-releases') {
+      const org = (url.searchParams.get('org') ?? 'all').trim() || 'all';
+      const items = await fetchLiveOfficialReleases(org);
+      return jsonResponse(
+        { updatedAt: new Date().toISOString(), org, items },
+        200,
+        'public, max-age=1800, s-maxage=3600, stale-while-revalidate=7200'
+      );
     }
 
     // 5. Multilingual SEO Sitemap & Robots.txt

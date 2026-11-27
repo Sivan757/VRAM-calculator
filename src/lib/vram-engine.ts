@@ -1,5 +1,5 @@
-import type { HardwareSpec } from '../data/hardware';
-import type { ImageModelSpec, LLMModelSpec, VideoModelSpec } from '../data/models';
+import type { HardwareSpec } from '../data/hardware.ts';
+import type { ImageModelSpec, LLMModelSpec, VideoModelSpec } from '../data/models.ts';
 
 export type WorkloadMode = 'text' | 'images' | 'video' | 'finetune';
 export type InferenceEngine = 'ollama' | 'vllm';
@@ -7,6 +7,9 @@ export type RamType = 'ddr4' | 'ddr5' | 'server';
 export type QuantKey = 'bf16' | 'q8' | 'q6' | 'q5' | 'q4' | 'q3' | 'q2' | 'iq1';
 export type CachePrecision = 'fp16' | 'q8' | 'q4';
 export type VerdictStatus = 'comfortable' | 'tight' | 'spills' | 'wont_fit';
+
+/** Universal interactive context window ceiling (1M tokens) */
+export const MAX_USER_CONTEXT_TOKENS = 1048576;
 
 export interface QuantOption {
   key: QuantKey;
@@ -112,7 +115,8 @@ export function calculateKvCacheGB(
   concurrentChats: number
 ): number {
   const bytesPerElement = cachePrecision === 'fp16' ? 2 : cachePrecision === 'q8' ? 1 : 0.55;
-  const compression = model.kvCompression ?? 1.0;
+  const isEncoderOnly = model.kind === 'embedding' || model.kind === 'reranker';
+  const compression = isEncoderOnly ? 0.18 : (model.mlaCompression ?? model.hybridKvFactor ?? 1.0);
   // 2 (K and V) * layers * kvHeads * headDim * tokens * bytes * concurrency * compression
   const bytes =
     2 *
@@ -135,7 +139,8 @@ export function getHardwareMemoryBudget(
   systemRamGB: number,
   drivesMonitor: boolean
 ): { gpuTotalGB: number; gpuUsableGB: number; osGB: number; ramUsableGB: number } {
-  const count = hardware.multiGpuCapable ? Math.max(1, Math.min(8, gpuCount)) : 1;
+  const maxGpus = hardware.maxCount ?? 8;
+  const count = hardware.multiGpuCapable ? Math.max(1, Math.min(maxGpus, gpuCount)) : 1;
   const gpuTotalGB = hardware.vramGB * count;
 
   if (hardware.unifiedMemory) {
@@ -174,7 +179,10 @@ export function solveMaxFittingContext(
 /**
  * Core LLM Text Inference VRAM & Performance Estimator.
  */
-export function calculateTextVRAM(input: TextCalculationInput): TextCalculationResult {
+export function calculateTextVRAM(
+  input: TextCalculationInput,
+  includeSuggestions = true
+): TextCalculationResult {
   const {
     hardware,
     engine,
@@ -189,17 +197,20 @@ export function calculateTextVRAM(input: TextCalculationInput): TextCalculationR
     concurrentChats,
   } = input;
 
-  const count = hardware.multiGpuCapable ? Math.max(1, Math.min(8, input.gpuCount)) : 1;
+  const maxGpus = hardware.maxCount ?? 8;
+  const count = hardware.multiGpuCapable ? Math.max(1, Math.min(maxGpus, input.gpuCount)) : 1;
   const budget = getHardwareMemoryBudget(hardware, count, systemRamGB, drivesMonitor);
 
   const modelGB = calculateModelWeightsGB(model.totalParamsB, quant);
-  // Runtime CUDA / Metal / ROCm + compute graph overhead scales mildly with GPU count & engine
+  // Runtime CUDA / Metal / ROCm + compute graph overhead scales mildly with GPU count, model size & engine
   const engineFactor = engine === 'vllm' ? 1.35 : 1.0;
-  const overheadGB = round1((0.7 + 0.018 * modelGB + 0.35 * (count - 1)) * engineFactor);
+  const baseOverhead = model.totalParamsB < 2 ? 0.35 : 0.7;
+  const overheadGB = round1((baseOverhead + 0.018 * modelGB + 0.35 * (count - 1)) * engineFactor);
 
-  // Determine effective context length
+  // Determine effective context length (user can test up to 1M even for 128K/256K models via RoPE/YaRN)
   const canSpill = allowRamSpill && !hardware.unifiedMemory && engine !== 'vllm';
-  let effectiveContext = Math.max(2048, Math.min(model.maxContext, input.contextTokens));
+  const contextCeiling = Math.max(model.maxContext, MAX_USER_CONTEXT_TOKENS);
+  let effectiveContext = Math.max(2048, Math.min(contextCeiling, input.contextTokens));
 
   if (autoContext) {
     // Keep ~6% safety headroom in GPU when auto-sizing context
@@ -279,17 +290,19 @@ export function calculateTextVRAM(input: TextCalculationInput): TextCalculationR
   const maxConcurrentAt16k =
     kv16k > 0 && availForConcurrency > kv16k ? Math.min(64, Math.floor(availForConcurrency / kv16k)) : 0;
 
-  // Build actionable suggestions
-  const suggestions = buildTextSuggestions(input, {
-    verdict,
-    modelGB,
-    contextGB,
-    overheadGB,
-    gpuUsableGB: budget.gpuUsableGB,
-    freeGpuGB,
-    effectiveContext,
-    count,
-  });
+  // Build actionable suggestions (skip on internal preview passes to avoid recursion)
+  const suggestions = includeSuggestions
+    ? buildTextSuggestions(input, {
+        verdict,
+        modelGB,
+        contextGB,
+        overheadGB,
+        gpuUsableGB: budget.gpuUsableGB,
+        freeGpuGB,
+        effectiveContext,
+        count,
+      })
+    : [];
 
   return {
     breakdown: {
@@ -337,7 +350,7 @@ function buildTextSuggestions(
     if (rem > 1.5) {
       const nextCtx = solveMaxFittingContext(model, rem, cachePrecision, input.concurrentChats);
       if (nextCtx >= 16384) {
-        const preview = calculateTextVRAM({ ...input, quant: nextQuant, autoContext: true });
+        const preview = calculateTextVRAM({ ...input, quant: nextQuant, autoContext: true }, false);
         suggestions.push({
           id: `upgrade-${nextQuant}`,
           titleKey: nextQuant === 'q6' ? 'sug_6bit_title' : 'sug_4bit_title',
@@ -351,7 +364,7 @@ function buildTextSuggestions(
 
   // 2. If tight, spilling, or won't fit -> suggest dropping to 4-bit if currently higher
   if (ctx.verdict !== 'comfortable' && (quant === 'bf16' || quant === 'q8' || quant === 'q6' || quant === 'q5')) {
-    const preview = calculateTextVRAM({ ...input, quant: 'q4' });
+    const preview = calculateTextVRAM({ ...input, quant: 'q4' }, false);
     if (preview.verdict === 'comfortable' || preview.verdict === 'tight' || preview.breakdown.inRamGB < ctx.modelGB) {
       suggestions.push({
         id: 'drop-q4',
@@ -375,17 +388,20 @@ function buildTextSuggestions(
   }
 
   // 4. If spilling or won't fit and multi-GPU capable -> suggest adding GPU
-  if ((ctx.verdict === 'spills' || ctx.verdict === 'wont_fit') && hardware.multiGpuCapable && ctx.count < 8) {
-    const nextCount = ctx.count === 1 ? 2 : ctx.count === 2 ? 4 : Math.min(8, ctx.count * 2);
-    const preview = calculateTextVRAM({ ...input, gpuCount: nextCount });
-    if (preview.verdict === 'comfortable' || preview.verdict === 'tight') {
-      suggestions.push({
-        id: `scale-gpu-${nextCount}`,
-        titleKey: 'sug_multi_gpu_title',
-        detailText: `${nextCount}× ${hardware.name} (${nextCount * hardware.vramGB} GB) · ${Math.round(preview.tokensPerSec)} tok/s`,
-        actionLabelKey: 'sug_add_gpu',
-        patch: { gpuCount: nextCount },
-      });
+  const maxAllowedGpus = hardware.maxCount ?? 8;
+  if ((ctx.verdict === 'spills' || ctx.verdict === 'wont_fit') && hardware.multiGpuCapable && ctx.count < maxAllowedGpus) {
+    const nextCount = Math.min(maxAllowedGpus, ctx.count === 1 ? 2 : ctx.count === 2 ? 4 : ctx.count * 2);
+    if (nextCount > ctx.count) {
+      const preview = calculateTextVRAM({ ...input, gpuCount: nextCount }, false);
+      if (preview.verdict === 'comfortable' || preview.verdict === 'tight') {
+        suggestions.push({
+          id: `scale-gpu-${nextCount}`,
+          titleKey: 'sug_multi_gpu_title',
+          detailText: `${nextCount}× ${hardware.name} (${nextCount * hardware.vramGB} GB) · ${Math.round(preview.tokensPerSec)} tok/s`,
+          actionLabelKey: 'sug_add_gpu',
+          patch: { gpuCount: nextCount },
+        });
+      }
     }
   }
 
@@ -788,6 +804,10 @@ export function generateDeployCommand(
 }
 
 export function formatContextShort(tokens: number): string {
+  if (tokens >= 1048576) {
+    const m = tokens / 1048576;
+    return Number.isInteger(m) ? `${m}M` : `${m.toFixed(1)}M`;
+  }
   if (tokens >= 1024) {
     const k = Math.round(tokens / 1024);
     return `${k}K`;

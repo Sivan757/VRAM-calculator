@@ -1,0 +1,587 @@
+import type { Locale } from '../i18n/translations';
+
+type LocalizedHint = {
+  en: string;
+  zh: string;
+  ja?: string;
+  es?: string;
+  de?: string;
+  fr?: string;
+};
+
+export const MODEL_HINTS: Record<string, LocalizedHint> = {
+  // === Compact & Edge LLMs ===
+  'qwen3.5-0.8b': {
+    en: 'Ultra-tiny 0.9B multimodal edge model (256K ctx): runs on almost any laptop, phone, or 4 GB GPU.',
+    zh: '超轻 0.9B 端侧多模态模型（256K 上下文）：几乎任何笔记本、手机或 4 GB 显存均可秒级运行。',
+    ja: '超軽量0.9Bエッジモデル（256K）。4 GB GPUやノートPCでも軽快に動作。',
+  },
+  'qwen3.5-2b': {
+    en: 'Compact 2.3B multimodal assistant (256K ctx) for offline note tagging, translation, and 6 GB GPUs.',
+    zh: '紧凑 2.3B 多模态助手（256K 上下文）：适合离线笔记整理、翻译与 6 GB 入门显卡。',
+    ja: 'コンパクト2.3Bマルチモーダル（256K）。6 GB GPUやオフライン作業向け。',
+  },
+  'gemma4-e2b-it': {
+    en: 'Google Gemma 4 E2B (2.3B active) ultra-efficient edge multimodal model for low-VRAM devices.',
+    zh: 'Google Gemma 4 E2B（激活 2.3B）：超低显存端侧多模态模型，适合轻薄本与边缘设备。',
+    ja: 'Google Gemma 4 E2B（2.3B活性）。省VRAMエッジ端末向けマルチモーダルモデル。',
+  },
+  'qwen3.5-4b': {
+    en: 'Multimodal lightweight bilingual chat, quick summaries, and JSON extraction on 6–8 GB GPUs.',
+    zh: '新一代 4B 多模态小模型：中英对话、快速摘要与结构化提取，6–8 GB 显存流畅运行。',
+    ja: '軽量バイリンガル対話・要約・構造化抽出向け。6〜8 GB VRAMで快適に動作。',
+    es: 'Chat bilingüe ligero, resúmenes rápidos y extracción estructurada en GPUs de 6–8 GB.',
+    de: 'Leichtgewichtiger Chat, Zusammenfassungen & Datenextraktion für 6–8 GB VRAM.',
+    fr: 'Chat bilingue léger, résumés rapides et extraction structurée sur GPU 6–8 Go.',
+  },
+  'gemma4-e4b-it': {
+    en: 'Edge multimodal assistant for laptops & mobile: vision, translation, and everyday Q&A.',
+    zh: 'Google 新一代端侧多模态模型：适合笔记本本地运行，兼顾图文理解与日常问答。',
+    ja: 'ノートPC向け最新マルチモーダルモデル。画像理解・翻訳・日常Q&Aに最適。',
+    es: 'Asistente multimodal ligero para portátiles: visión, traducción y preguntas diarias.',
+    de: 'Kompakter multimodaler Assistent für Laptops: Bildverständnis, Übersetzung & Q&A.',
+    fr: 'Assistant multimodal léger pour ordinateurs portables : vision, traduction et Q&R.',
+  },
+  'hunyuan-7b-instruct': {
+    en: 'Tencent Hunyuan 7B dense model with 256K context: strong Chinese writing, RAG & fast chat.',
+    zh: '腾讯混元 7B 稠密主力：支持 256K 长上下文，中文写作、知识库问答与低延迟服务出色。',
+    ja: 'テンセント混元7B。256K長文対応で中国語・多言語ライティングやRAGに強い。',
+    es: 'Modelo denso Tencent Hunyuan 7B con contexto 256K: excelente escritura y RAG.',
+    de: 'Tencent Hunyuan 7B mit 256K Kontext: stark bei Texten, RAG und schnellem Chat.',
+    fr: 'Tencent Hunyuan 7B dense (256K contexte) : rédaction rapide, RAG et chat fluide.',
+  },
+  'hunyuan-mt-7b': {
+    en: 'Dedicated multilingual translation specialist covering 30+ languages, docs, and localization.',
+    zh: '腾讯混元专精翻译模型：支持 30+ 语种高精度互译，适合文档本地化与出海内容翻译。',
+    ja: '30以上の言語に対応する翻訳特化モデル。ドキュメントやゲームのローカライズに最適。',
+    es: 'Especialista en traducción multilingüe para más de 30 idiomas y localización.',
+    de: 'Spezialisiertes Übersetzungsmodell für 30+ Sprachen und Software-Lokalisierung.',
+    fr: 'Modèle spécialisé en traduction multilingue (30+ langues) et localisation.',
+  },
+  'qwen3-8b': {
+    en: 'Reliable 8–12 GB workhorse for daily chat, helper scripts, and local knowledge-base RAG.',
+    zh: '8–12 GB 显卡高性价比主力：胜任日常对话、脚本编写与企业知识库 RAG 问答。',
+    ja: '8〜12 GB GPU定番モデル。日常対話・スクリプト作成・RAG検索に安定。',
+    es: 'Caballo de batalla para GPUs de 8–12 GB: chat diario, scripts y RAG local.',
+    de: 'Solider Allrounder für 8–12 GB GPUs: Chat, Skripte und lokales RAG.',
+    fr: 'Modèle polyvalent pour GPU 8–12 Go : chat quotidien, scripts et RAG local.',
+  },
+  'llama3.1-8b': {
+    en: 'Mature open ecosystem baseline with broad LoRA fine-tuning and tool compatibility.',
+    zh: '生态最成熟的 8B 英文基准模型：微调模板、插件与推理工具支持度极广。',
+    ja: 'エコシステムが最も成熟した8B基準モデル。ツール連携や微調整が容易。',
+    es: 'Estándar consolidado de 8B con amplio soporte de herramientas y fine-tuning.',
+    de: 'Ausgereifte 8B-Basis mit breiter Unterstützung für Tools und Fine-Tuning.',
+    fr: 'Référence 8B mature avec un vaste écosystème d’outils et de fine-tuning.',
+  },
+  'qwen3.5-9b': {
+    en: 'Upgraded compact all-rounder with 256K context & native vision for 8–12 GB GPUs.',
+    zh: '新一代 9B 全能小钢炮：支持 256K 上下文与原生视觉，8–12 GB 显存即可读长文档。',
+    ja: '256K長文・視覚対応の9B万能モデル。8〜12 GB GPUで長文解析やコーディングに。',
+    es: 'Compacto de nueva generación con 256K de contexto y visión para GPUs de 8–12 GB.',
+    de: 'Kompakter 9B-Allrounder mit 256K Kontext & Vision für 8–12 GB Grafikkarten.',
+    fr: 'Modèle 9B polyvalent avec contexte 256K et vision pour GPU 8–12 Go.',
+  },
+  'qwen3-14b': {
+    en: 'Sweet-spot 16 GB GPU model for coding assistance, reasoning, and structured JSON workflows.',
+    zh: '16 GB 显卡黄金甜点位：代码补全、逻辑推理与结构化 JSON 输出表现稳健。',
+    ja: '16 GB GPUのスイートスポット。コーディング補助や論理推論、JSON出力に最適。',
+    es: 'Equilibrio ideal para 16 GB VRAM: programación, razonamiento y salida JSON.',
+    de: 'Sweet-Spot für 16 GB VRAM: Programmierhilfe, Logik und strukturierte JSON-Ausgabe.',
+    fr: 'Équilibre idéal sur 16 Go VRAM : code, raisonnement et sorties JSON structurées.',
+  },
+  'phi4-14b': {
+    en: 'Focused on math, STEM reasoning, and tight instruction following within shorter contexts.',
+    zh: '微软 14B 理工推理专长：擅长数学推导、科学计算与严格指令遵循。',
+    ja: '数学・理工系推論と高精度な指示追従に特化した14Bモデル。',
+    es: 'Enfocado en matemáticas, razonamiento STEM y seguimiento preciso de instrucciones.',
+    de: 'Fokussiert auf Mathematik, MINT-Logik und präzise Befolgung von Anweisungen.',
+    fr: 'Axé sur les mathématiques, le raisonnement scientifique et le suivi précis des consignes.',
+  },
+
+  // === Single-GPU Workhorses ===
+  'gpt-oss-20b': {
+    en: 'Ultra-fast MoE (3.6B active) built for tool calling, agent loops, and rapid local chat.',
+    zh: '极速 MoE（仅激活 3.6B）：响应飞快，擅长工具调用、本地 Agent 与实时对话。',
+    ja: '3.6B活性の超高速MoE。ツール呼び出しやローカルエージェントに最適。',
+    es: 'MoE ultrarrápido (3.6B activos) para llamadas a herramientas y agentes locales.',
+    de: 'Ultraschnelles MoE (3,6B aktiv) für Tool-Calls, Agenten und blitzschnellen Chat.',
+    fr: 'MoE ultra-rapide (3,6B actifs) conçu pour les outils, agents et chat temps réel.',
+  },
+  'mistral-small-3.1-24b': {
+    en: 'Low-latency enterprise chat, European languages, vision, and clean document extraction.',
+    zh: '欧洲多语种、图文解析与低延迟企业对话表现出色，24 GB 显卡可全速运行。',
+    ja: '欧州言語・画像認識・低遅延チャットに強い24B企業向けモデル。',
+    es: 'Chat empresarial de baja latencia, idiomas europeos, visión y extracción documental.',
+    de: 'Schneller Enterprise-Chat mit europäischer Sprachstärke, Vision & Dokumentenanalyse.',
+    fr: 'Chat rapide, langues européennes, vision et extraction documentaire sur 24 Go VRAM.',
+  },
+  'devstral-small-24b': {
+    en: 'Purpose-built for software engineering: multi-file code editing, debugging, and CLI agents.',
+    zh: '专为软件工程打造：擅长多文件代码修改、Bug 定位与命令行编程代理。',
+    ja: 'ソフトウェア開発特化。複数ファイル編集やデバッグ、CLIエージェントに最適。',
+    es: 'Diseñado para ingeniería de software: edición multiarchivo, depuración y agentes CLI.',
+    de: 'Speziell für Softwareentwicklung: Multi-File-Editing, Debugging und CLI-Agenten.',
+    fr: 'Conçu pour le génie logiciel : édition multi-fichiers, débogage et agents CLI.',
+  },
+  'gemma4-26b-a4b-it': {
+    en: 'Fast Gemma 4 MoE (4B active) with 256K context: high throughput on 24 GB GPUs & Macs.',
+    zh: 'Gemma 4 高效 MoE（仅激活 4B）：24 GB 显卡或 Mac 上兼顾高智商与极速吞吐。',
+    ja: '4B活性の高速Gemma 4 MoE。24 GB GPUやMacで256K長文を高速処理。',
+    es: 'Gemma 4 MoE rápido (4B activos) con 256K de contexto para GPUs de 24 GB y Macs.',
+    de: 'Schnelles Gemma-4-MoE (4B aktiv) mit 256K Kontext für 24 GB GPUs und Macs.',
+    fr: 'Gemma 4 MoE rapide (4B actifs, 256K) : haut débit sur GPU 24 Go et Mac.',
+  },
+  'qwen3.8-27b': {
+    en: 'Latest Aug 2026 Qwen3.8 dense multimodal flagship: adjustable reasoning effort, 262K–1M context, top single-GPU choice.',
+    zh: '千问最新 Qwen3.8 27B 多模态主力：支持可调深度思考与 262K–1M 上下文，单卡全能首选。',
+    ja: '最新Qwen3.8 27Bマルチモーダル主力。推論強度調整と262K〜1M長文対応で単一GPU最有力。',
+    es: 'Último Qwen3.8 27B multimodal denso con esfuerzo de razonamiento ajustable y contexto de 262K–1M.',
+    de: 'Neuestes Qwen3.8 27B multimodales Flaggschiff für Einzel-GPUs mit 262K–1M Kontext.',
+    fr: 'Dernier Qwen3.8 27B multimodal dense à raisonnement ajustable et contexte 262K–1M.',
+  },
+  'qwen3.6-27b': {
+    en: 'Qwen3.6 27B dense vision-language model tuned for agentic coding and thinking-history retention.',
+    zh: '千问 Qwen3.6 27B 多模态模型：专注工程编码、工具调用与思维链上下文保留。',
+    ja: 'エージェント開発と思考履歴保持に最適化されたQwen3.6 27Bマルチモーダルモデル。',
+    es: 'Modelo multimodal denso Qwen3.6 27B enfocado en código agéntico y retención de razonamiento.',
+    de: 'Qwen3.6 27B Vision-Language-Modell für agentisches Coding und Denkverlaufs-Erhalt.',
+    fr: 'Modèle dense multimodal Qwen3.6 27B conçu pour le code agentique et la réflexion persistante.',
+  },
+  'qwen3.5-27b': {
+    en: 'Proven single-GPU all-rounder: coding, bilingual chat, 256K long docs, and local agents.',
+    zh: '经典单卡全能主力：中英双语、代码开发、256K 长文档与本地智能体综合表现稳健。',
+    ja: '実績豊富な単一GPU万能モデル。開発・多言語対話・256K長文解析に安定。',
+    es: 'Todoterreno probado en una GPU: código, chat bilingüe, documentos 256K y agentes.',
+    de: 'Bewährter Allrounder für eine GPU: Coding, Chat, 256K Dokumente und Agenten.',
+    fr: 'Valeur sûre mono-GPU : code, chat bilingue, longs documents 256K et agents.',
+  },
+  'glm-4.7-flash-30b': {
+    en: 'Zhipu ultra-fast 3B-active MoE optimized for agentic coding, tool use, and instant replies.',
+    zh: '智谱高速 Agent 模型（激活仅 3B）：极速工具调用、自动化编码与低延迟本地助手。',
+    ja: '3B活性の高速エージェント特化MoE。自動コーディングやツール連携が軽快。',
+    es: 'MoE ultrarrápido (3B activos) optimizado para agentes, herramientas y código.',
+    de: 'Sehr schnelles 3B-aktiv MoE für agentisches Programmieren und Tool-Nutzung.',
+    fr: 'MoE ultra-rapide (3B actifs) optimisé pour le code agentique et les outils.',
+  },
+  'qwen3-30b-a3b': {
+    en: 'High-speed 3.3B-active MoE delivering ~30B quality at 4B-class token speeds.',
+    zh: '30B 容量 + 3.3B 激活速度：在 24 GB 显存上以小模型速度输出中大模型质量。',
+    ja: '30B級の知識と3.3B活性の高速性を両立。24 GB GPUで軽快に動作。',
+    es: 'MoE de 3.3B activos que ofrece calidad de 30B con velocidad de modelo compacto.',
+    de: '30B-Wissen bei 3,3B-Tempo: hohe Geschwindigkeit auf 24 GB VRAM.',
+    fr: 'Qualité 30B à la vitesse d’un petit modèle grâce aux 3,3B paramètres actifs.',
+  },
+  'nemotron3-nano-30b': {
+    en: 'Hybrid Mamba-Transformer MoE with tiny KV cache, ideal for ultra-long 256K agent traces.',
+    zh: '混合线性注意力 MoE：KV 缓存极小，专为 256K 超长日志与多步 Agent 轨迹优化。',
+    ja: 'ハイブリッド構成でKVキャッシュ極小。256K超長文ログやエージェント履歴に強い。',
+    es: 'MoE híbrido con caché KV diminuta, ideal para trazas de agentes de hasta 256K.',
+    de: 'Hybrides Mamba-Transformer-MoE mit winzigem KV-Cache für 256K Agenten-Verläufe.',
+    fr: 'MoE hybride à cache KV minimal, idéal pour les traces d’agents jusqu’à 256K.',
+  },
+  'gemma4-31b-it': {
+    en: 'High-intelligence dense 31B model for deep analysis, nuanced writing, and complex coding.',
+    zh: '高密度 31B 旗舰单卡模型：深度分析、复杂代码与高质量长文写作表现突出。',
+    ja: '高密度31B単一GPUフラッグシップ。深い分析・複雑なコード・高品質ライティング向け。',
+    es: 'Modelo denso de 31B de alta precisión para análisis profundo, redacción y código.',
+    de: 'Dichtes 31B-Modell für tiefgehende Analyse, anspruchsvolle Texte und komplexen Code.',
+    fr: 'Modèle dense 31B haute précision pour l’analyse approfondie, la rédaction et le code.',
+  },
+  'qwen3-32b': {
+    en: 'Strong 32B dense generalist with toggleable thinking mode for math, code, and reasoning.',
+    zh: '经典 32B 稠密主力：支持思考/非思考模式切换，适合复杂逻辑、数学与工程开发。',
+    ja: '思考モード切替対応の32B定番モデル。複雑な論理・数学・開発タスクに強力。',
+    es: 'Modelo denso 32B con modo pensamiento opcional para matemáticas, código y lógica.',
+    de: 'Starkes 32B-Modell mit umschaltbarem Denkmodus für Mathe, Code und Analyse.',
+    fr: 'Modèle dense 32B polyvalent avec mode réflexion pour maths, code et logique.',
+  },
+  'deepseek-r1-distill-32b': {
+    en: 'Distilled DeepSeek R1 reasoning capabilities running locally on a single 24–32 GB GPU.',
+    zh: 'DeepSeek R1 蒸馏版：单张 24–32 GB 显卡即可体验深度思考与代码推理能力。',
+    ja: 'DeepSeek R1蒸留版。単一24〜32 GB GPUで高度な推論とコード解析を実現。',
+    es: 'Razonamiento destilado de DeepSeek R1 ejecutable en una sola GPU de 24–32 GB.',
+    de: 'Destilliertes DeepSeek-R1-Reasoning für einzelne 24–32 GB Grafikkarten.',
+    fr: 'Raisonnement DeepSeek R1 distillé, exécutable sur un seul GPU de 24–32 Go.',
+  },
+  'qwen3.6-35b-a3b': {
+    en: 'Qwen3.6 35B MoE (3.1B active) built for repository-level agentic coding at ultra-high token speed.',
+    zh: '千问 Qwen3.6 35B 高速 MoE（仅激活 3.1B）：仓库级编程与多步工具执行响应飞快。',
+    ja: 'リポジトリ規模の開発と高速応答を両立するQwen3.6 35B MoE（3.1B活性）。',
+    es: 'Qwen3.6 35B MoE (3.1B activos) para código agéntico a nivel de repositorio a alta velocidad.',
+    de: 'Qwen3.6 35B MoE (3,1B aktiv) für Repository-Coding mit extrem hohem Tempo.',
+    fr: 'Qwen3.6 35B MoE (3,1B actifs) dédié au code agentique rapide sur grands dépôts.',
+  },
+  'qwen3.5-35b-a3b': {
+    en: 'Fast 35B MoE (3.1B active) with 256K window for snappy local coding and agent automation.',
+    zh: '35B 高速 MoE（仅激活 3.1B）：兼顾 256K 上下文与超高生成速度，适合本地 Agent。',
+    ja: '35B高速MoE（3.1B活性）。256K長文と高速応答でローカル開発・自動化に最適。',
+    es: 'MoE 35B rápido (3.1B activos) con 256K para código local y automatización de agentes.',
+    de: 'Schnelles 35B-MoE (3,1B aktiv) mit 256K Kontext für schnelles lokales Coding.',
+    fr: 'MoE 35B rapide (3,1B actifs, 256K) pour code rapide et agents locaux.',
+  },
+  'kimi-linear-48b': {
+    en: 'Kimi Linear 48B MoE (3B active, KDA linear attention): ultra-low KV cache & blazing throughput on 32–48 GB GPUs.',
+    zh: '月之暗面 Kimi Linear 48B（仅激活 3B）：KDA 线性注意力大幅压低 KV 显存，32–48 GB 显卡极速长文。',
+    ja: 'Kimi Linear 48B MoE（3B活性）。線形注意でKVキャッシュ極小、32〜48 GB環境で超高速。',
+  },
+
+  // === Workstation & Multi-GPU ===
+  'llama3.3-70b': {
+    en: 'Enterprise-grade 70B dense standard for high-accuracy summarization, writing, and RAG.',
+    zh: '企业级 70B 经典标准：适合双卡或大内存 Mac 运行，英文总结与知识问答稳定可靠。',
+    ja: '企業向け70B標準モデル。デュアルGPUや大容量Macでの高精度要約・RAGに最適。',
+    es: 'Estándar empresarial de 70B para resúmenes de alta precisión, redacción y RAG.',
+    de: 'Enterprise-Standard mit 70B Parametern für präzise Zusammenfassungen und RAG.',
+    fr: 'Standard entreprise 70B pour résumés haute précision, rédaction et RAG.',
+  },
+  'hunyuan-a13b': {
+    en: 'Tencent Hunyuan 80B MoE (13B active) with fast/slow dual thinking and strong agent tool use.',
+    zh: '腾讯混元 80B 细粒度 MoE（激活 13B）：支持快/慢双思考切换，中文推理与 Agent 工具调用极强。',
+    ja: 'テンセント混元80B MoE（13B活性）。高速/熟考切替とエージェント性能が強み。',
+    es: 'Tencent Hunyuan 80B MoE (13B activos) con pensamiento rápido/lento y uso de herramientas.',
+    de: 'Tencent Hunyuan 80B MoE (13B aktiv) mit Dual-Thinking und starker Agenten-Leistung.',
+    fr: 'Tencent Hunyuan 80B MoE (13B actifs) à double réflexion rapide/lente et agents.',
+  },
+  'llama4-scout-109b': {
+    en: 'Multimodal 109B MoE (17B active) built for massive-context codebase and document ingestion.',
+    zh: '多模态 109B MoE（激活 17B）：适合超大上下文代码库梳理、长篇资料检索与多模态分析。',
+    ja: 'マルチモーダル109B MoE（17B活性）。大規模コードベースや長文資料の解析向け。',
+    es: 'MoE multimodal de 109B (17B activos) para repositorios grandes y documentos extensos.',
+    de: 'Multimodales 109B-MoE (17B aktiv) für große Codebases und umfangreiche Dokumente.',
+    fr: 'MoE multimodal 109B (17B actifs) pour l’analyse de vastes bases de code et documents.',
+  },
+  'gpt-oss-120b': {
+    en: 'Native FP4 120B MoE (5.1B active): frontier reasoning speed on single 80 GB GPU or Mac Studio.',
+    zh: '原生 FP4 量化 120B MoE（仅激活 5.1B）：单张 80 GB 卡或 Mac Studio 即可高速推理。',
+    ja: 'ネイティブFP4 120B MoE（5.1B活性）。80 GB GPU単機やMac Studioで高速推論。',
+    es: 'MoE 120B nativo en FP4 (5.1B activos): razonamiento rápido en 80 GB o Mac Studio.',
+    de: 'Natives FP4 120B-MoE (5,1B aktiv) für schnelle Inferenz auf 80 GB GPU oder Mac Studio.',
+    fr: 'MoE 120B natif FP4 (5,1B actifs) : haute vitesse sur GPU 80 Go ou Mac Studio.',
+  },
+  'qwen3.5-122b-a10b': {
+    en: 'Workstation powerhouse (10B active) bridging single-node Macs/multi-GPU rigs to frontier quality.',
+    zh: '工作站级主力 MoE（激活 10B）：大内存 Mac Studio 或双卡即可逼近旗舰级编程与推理水准。',
+    ja: 'ワークステーション向け122B MoE（10B活性）。Mac StudioやマルチGPUで最先端品質。',
+    es: 'Potente MoE de estación de trabajo (10B activos) con calidad cercana a frontera.',
+    de: 'Workstation-MoE (10B aktiv) für Mac Studio oder Multi-GPU auf Spitzenniveau.',
+    fr: 'MoE station de travail (10B actifs) proche du niveau frontière sur Mac Studio/multi-GPU.',
+  },
+  'qwen3.8-flash-next': {
+    en: 'Qwen3.8 Flash-Next (125B main + 51B N-gram, only 6B active): GDN+QSA hybrid sparse attention for extreme speed.',
+    zh: '千问 Qwen3.8 Flash-Next 架构预览版（176B 总参 / 仅激活 6B）：GDN+QSA 混合稀疏注意力，大内存单机极速运行。',
+    ja: 'Qwen3.8 Flash-Next（176B総計・6B活性）。GDN+QSAハイブリッド注意で超高速推論。',
+    es: 'Qwen3.8 Flash-Next (176B total, 6B activos) con atención híbrida GDN+QSA de altísima velocidad.',
+    de: 'Qwen3.8 Flash-Next (176B gesamt, 6B aktiv) mit GDN+QSA-Hybrid-Attention für maximales Tempo.',
+    fr: 'Qwen3.8 Flash-Next (176B total, 6B actifs) à attention hybride GDN+QSA ultra-rapide.',
+  },
+  'tencent-hy4-flash': {
+    en: 'Tencent Hy4 Flash (220B incl. Engram tables, 12B active): 1M context with built-in DFly2 speculative drafter.',
+    zh: '腾讯混元 Hy4 Flash（220B 总参 / 激活 12B）：支持 1M 上下文与内置 DFly2 投机解码加速，吞吐极高。',
+    ja: 'テンセントHy4 Flash（220B・12B活性）。1M長文と内蔵投機デコーダで高スループット。',
+    es: 'Tencent Hy4 Flash (220B, 12B activos) con contexto 1M y aceleración especulativa integrada.',
+    de: 'Tencent Hy4 Flash (220B, 12B aktiv) mit 1M Kontext und integriertem Speculative-Decoding.',
+    fr: 'Tencent Hy4 Flash (220B, 12B actifs) : contexte 1M et décodage spéculatif intégré.',
+  },
+  'qwen3-235b-a22b': {
+    en: 'Cluster-grade bilingual MoE for complex reasoning, multi-agent systems, and synthesis.',
+    zh: '集群级双语 MoE：擅长复杂推理、多智能体编排与高质量中英文深度内容生成。',
+    ja: 'クラスター級バイリンガルMoE。高度な推論やマルチエージェント統合に最適。',
+    es: 'MoE bilingüe de clúster para razonamiento complejo y sistemas multiagente.',
+    de: 'Cluster-MoE für komplexes Reasoning und Multi-Agenten-Workflows.',
+    fr: 'MoE bilingue de cluster pour raisonnement complexe et systèmes multi-agents.',
+  },
+  'tencent-hy3-295b': {
+    en: 'Tencent Hy3 / Hunyuan 3.0 (295B / 21B active, Apache 2.0): strong 256K bilingual reasoning & coding MoE.',
+    zh: '腾讯混元 Hy3（Hunyuan 3.0，295B / 激活 21B / Apache 2.0）：256K 上下文与中英代码推理全能。',
+    ja: 'テンセントHy3（295B・21B活性・Apache 2.0）。256K長文と高精度な推論・開発向け。',
+    es: 'Tencent Hy3 (295B / 21B activos, Apache 2.0) con 256K de contexto para código y razonamiento.',
+    de: 'Tencent Hy3 (295B / 21B aktiv, Apache 2.0) mit 256K Kontext für Coding & Reasoning.',
+    fr: 'Tencent Hy3 (295B / 21B actifs, Apache 2.0) : contexte 256K pour code et raisonnement.',
+  },
+  'deepseek-v4-flash-0731': {
+    en: 'DeepSeek V4 Flash 304B (13B active, MIT): native 1M context workhorse for multi-GPU rigs & high-RAM Macs.',
+    zh: 'DeepSeek V4 Flash 304B（激活 13B / MIT）：百万原生上下文轻量旗舰，适合大内存 Mac Studio 与多卡工作站。',
+    ja: 'DeepSeek V4 Flash 304B（13B活性・MIT）。1M長文対応でMac StudioやマルチGPUに好適。',
+  },
+  'glm-5.3-flash': {
+    en: 'Zhipu GLM-5.3 Flash 321B (20B active, MIT, 1M ctx): Aug 2026 high-speed coding & agentic flagship.',
+    zh: '智谱最新 GLM-5.3 Flash 321B（激活 20B / MIT / 1M 上下文）：2026 高速编码与智能体主力旗舰。',
+    ja: 'Zhipu最新GLM-5.3 Flash 321B（20B活性・MIT・1M長文）。高速開発・エージェント主力機。',
+  },
+
+  // === Frontier Cluster Models ===
+  'glm-4.7-358b': {
+    en: 'Zhipu 358B SWE & agentic model for end-to-end software engineering and multi-step planning.',
+    zh: '智谱 358B 工程模型：SWE 软件工程、复杂长程规划与多步工具调用能力稳健。',
+    ja: 'Zhipu 358B開発モデル。SWEソフトウェア工学や多段階計画に強み。',
+    es: 'Modelo 358B de Zhipu para ingeniería de software y planificación multi-paso.',
+    de: 'Zhipu-358B-Modell für Software-Engineering und mehrstufige Agenten-Planung.',
+    fr: 'Modèle Zhipu 358B pour le génie logiciel et la planification agentique.',
+  },
+  'llama4-maverick-400b': {
+    en: '400B multimodal MoE (17B active) delivering strong vision-language and general enterprise chat.',
+    zh: '400B 多模态旗舰 MoE：图文理解与通用企业服务能力全面，适合多卡服务器部署。',
+    ja: '400BマルチモーダルMoE（17B活性）。画像・テキスト統合処理や企業導入向け。',
+    es: 'MoE multimodal de 400B (17B activos) para visión-lenguaje y servicios empresariales.',
+    de: 'Multimodales 400B-MoE (17B aktiv) für Vision-Language und Unternehmens-Server.',
+    fr: 'MoE multimodal 400B (17B actifs) pour la vision-langage et les serveurs d’entreprise.',
+  },
+  'qwen3.5-397b-a17b': {
+    en: 'Qwen3.5 403B flagship MoE (17B active, 256K ctx): balanced cluster-grade reasoning, vision, and coding.',
+    zh: '千问 Qwen3.5 397B 旗舰 MoE（激活 17B / 256K 上下文）：多卡工作站与集群的均衡推理编码主力。',
+    ja: 'Qwen3.5 397BフラッグシップMoE（17B活性・256K）。マルチGPU向け万能推論・開発モデル。',
+  },
+  'qwen3-coder-480b': {
+    en: 'Specialized 480B coding frontier model built for repository-scale architecture & refactoring.',
+    zh: '480B 超大编程专精模型：专为全仓库级架构设计、大型代码重构与自动化代码审查打造。',
+    ja: 'リポジトリ規模の設計・大規模リファクタリングに特化した480Bコーディングモデル。',
+    es: 'Modelo frontera de 480B especializado en arquitectura y refactorización de repositorios.',
+    de: 'Spezialisiertes 480B-Coding-Modell für große Repositories und Architektur-Refactoring.',
+    fr: 'Modèle frontière 480B dédié à l’architecture logicielle et au refactoring complet.',
+  },
+  'deepseek-v4.1-flash': {
+    en: 'DeepSeek V4.1 Flash (Sep/Oct 2026, 552B / 16B decode / 8B prefill, MIT): asymmetric CED MoE with 1M ctx & 890B/tok CSA2 KV.',
+    zh: 'DeepSeek 最新 V4.1 Flash（552B / 仅激活 16B 生成 / MIT）：非对称 CED 架构 + 1M 原生上下文 + 超低 CSA2 显存缓存。',
+    ja: 'DeepSeek最新V4.1 Flash（552B・16B活性・MIT）。1M長文とCSA2圧縮で圧倒的高効率。',
+    es: 'DeepSeek V4.1 Flash (552B / 16B activos, MIT): MoE asimétrico con contexto 1M y caché CSA2 mínima.',
+    de: 'DeepSeek V4.1 Flash (552B / 16B aktiv, MIT): asymmetrisches MoE mit 1M Kontext & minimalem CSA2-KV.',
+    fr: 'DeepSeek V4.1 Flash (552B / 16B actifs, MIT) : MoE asymétrique 1M contexte à cache KV CSA2 minimal.',
+  },
+  'deepseek-r1-671b': {
+    en: 'Full 671B open reasoning classic with MLA cache compression for deep scientific & math tasks.',
+    zh: '满血 671B 开源推理经典：MLA 极致压缩 KV 缓存，适合科研、数学与高难度系统推演。',
+    ja: 'MLAキャッシュ圧縮を備えた671B推論定番機。科学・数学・高度推論向け。',
+    es: 'Clásico de razonamiento 671B con compresión MLA para ciencia y matemáticas.',
+    de: '671B-Reasoning-Klassiker mit MLA-Kompression für Wissenschaft und Mathematik.',
+    fr: 'Référence de raisonnement 671B avec compression MLA pour la science et les maths.',
+  },
+  'deepseek-v3.2-685b': {
+    en: '685B frontier MoE combining elite coding, thinking-mode reasoning, and efficient MLA inference.',
+    zh: 'DeepSeek V3.2 685B MoE：融合顶尖编程、思考推理与高效 MLA 稀疏注意力，适合多卡集群。',
+    ja: '685B MoE。高度なコーディング・推論能力とMLA効率化を融合。',
+    es: 'MoE de 685B que combina código de élite, razonamiento y eficiencia MLA.',
+    de: '685B-MoE mit Spitzen-Coding, Reasoning und effizienter MLA-Inferenz.',
+    fr: 'MoE 685B alliant code d’élite, raisonnement et inférence MLA efficace.',
+  },
+  'glm-5.3-753b': {
+    en: 'Zhipu GLM-5.3 753B MoE (40B active, 1M ctx): Aug 2026 frontier flagship for complex SWE & long-horizon reasoning.',
+    zh: '智谱最新 GLM-5.3 753B 超大旗舰（激活 40B / 1M 上下文）：顶尖系统级软件工程与百万字长程推理。',
+    ja: 'Zhipu最新GLM-5.3 753B（40B活性・1M長文）。最先端SWEと長距離推論向けフラッグシップ。',
+  },
+  'glm-5.1-744b': {
+    en: 'Zhipu GLM-5.1 754B MoE (40B active, MIT) with DSA sparse attention for frontier SWE & long-horizon agents.',
+    zh: '智谱 GLM-5.1 754B 开源旗舰（激活 40B / MIT）：DSA 稀疏注意力，顶尖系统工程与长程 Agent 能力。',
+    ja: 'Zhipu GLM-5.1 754B MoE（40B活性・MIT）。最先端SWE開発・長期エージェント向け。',
+    es: 'Zhipu GLM-5.1 754B MoE (40B activos, MIT) con atención dispersa DSA para SWE y agentes.',
+    de: 'Zhipu GLM-5.1 754B MoE (40B aktiv, MIT) mit DSA-Sparse-Attention für Frontier-SWE & Agenten.',
+    fr: 'Zhipu GLM-5.1 754B MoE (40B actifs, MIT) avec attention éparse DSA pour génie logiciel et agents.',
+  },
+  'tencent-hy4-774b': {
+    en: 'Tencent Hy4 Flagship (774B / 49B active, 78 layers): native 1M multimodal MoE for agentic & computer-use tasks.',
+    zh: '腾讯混元最新 Hy4 旗舰（774B / 激活 49B）：78 层稀疏 MLA + 1M 原生多模态，擅长复杂 Agent 与 GUI 操作。',
+    ja: 'テンセント最新Hy4フラッグシップ（774B・49B活性）。1M長文・マルチモーダル・GUIエージェント向け。',
+    es: 'Tencent Hy4 insignia (774B / 49B activos): MoE multimodal 1M para agentes y uso de ordenador.',
+    de: 'Tencent Hy4 Flaggschiff (774B / 49B aktiv): natives 1M-Multimodal-MoE für Agenten & Computer-Use.',
+    fr: 'Tencent Hy4 phare (774B / 49B actifs) : MoE multimodal 1M pour agents et contrôle d’interface.',
+  },
+  'kimi-k2.7-code': {
+    en: 'Kimi K2.7 Code 1T MoE (32B active, native INT4): specialized repository-scale software engineering & debugging.',
+    zh: '月之暗面 Kimi K2.7 Code 万亿编程旗舰（激活 32B / 原生 INT4）：专为全栈工程开发与复杂调试优化。',
+    ja: 'Kimi K2.7 Code 1兆MoE（32B活性・INT4）。大規模コード開発・デバッグ特化モデル。',
+  },
+  'kimi-k2.6-1t': {
+    en: 'Kimi K2.6 1.04T multimodal MoE (32B active, MLA + MoonViT) for long-horizon coding & agent swarms.',
+    zh: '月之暗面 Kimi K2.6 万亿多模态 MoE（激活 32B）：MLA + MoonViT，专注长程全栈编码与多智能体协作。',
+    ja: 'Kimi K2.6 1兆MoE（32B活性）。長距離フルスタック開発・エージェント群に最適。',
+    es: 'Kimi K2.6 MoE multimodal de 1T (32B activos) para código de largo alcance y enjambres de agentes.',
+    de: 'Kimi K2.6 1T-MoE (32B aktiv) für Full-Stack-Coding und Agenten-Schwärme.',
+    fr: 'Kimi K2.6 MoE multimodal 1T (32B actifs) pour code longue durée et essaims d’agents.',
+  },
+  'deepseek-v4-pro-1.6t': {
+    en: '1.6T frontier MoE (49B active, MIT) with 1M context for multi-node GPU clusters.',
+    zh: 'DeepSeek V4 Pro 1.6T 超大规模旗舰（激活 49B / MIT）：百万上下文，面向多机多卡推理集群。',
+    ja: '1.6兆パラメータMoE（49B活性・MIT）。1M長文対応のマルチノードクラスター向け最上位機。',
+    es: 'MoE frontera de 1.6T (49B activos, MIT) con contexto 1M para clústeres multi-nodo.',
+    de: '1,6T-Frontier-MoE (49B aktiv, MIT) mit 1M Kontext für Multi-Node-GPU-Cluster.',
+    fr: 'MoE frontière 1,6T (49B actifs, MIT) avec contexte 1M pour clusters multi-nœuds.',
+  },
+  'qwen3.8-2.4t-a95b': {
+    en: 'Qwen3.8-Max open flagship (2.4T / 95B active, 92 layers, 1M ctx): first open-weight Qwen-Max frontier model.',
+    zh: '千问首个开源 Max 级旗舰 Qwen3.8 2.4T（激活 95B / 92 层 / 1M 上下文）：超大规模集群终极底座。',
+    ja: '初公開のMax級オープンフラッグシップQwen3.8 2.4T（95B活性・1M長文）。大規模クラスター向け。',
+    es: 'Primer Qwen-Max abierto (2.4T / 95B activos, 1M contexto): cima abierta para clústeres.',
+    de: 'Erstes offenes Qwen-Max-Flaggschiff (2,4T / 95B aktiv, 1M Kontext) für Großcluster.',
+    fr: 'Premier Qwen-Max ouvert (2,4T / 95B actifs, 1M contexte) pour très grands clusters.',
+  },
+  'kimi-k3.1-pro-2.8t': {
+    en: 'Kimi K3.1 Pro (2.8T / 104B active, 1M ctx): Kimi Delta Attention (KDA) & LatentMoE frontier cluster flagship.',
+    zh: '月之暗面最新 Kimi K3.1 Pro（2.8T / 激活 104B / 1M 上下文）：KDA 增量注意力与 LatentMoE 超旗舰。',
+    ja: '最新Kimi K3.1 Pro（2.8兆・104B活性・1M長文）。KDA注意とLatentMoE搭載の最上位機。',
+    es: 'Kimi K3.1 Pro (2.8T / 104B activos, 1M) con Kimi Delta Attention y LatentMoE de frontera.',
+    de: 'Kimi K3.1 Pro (2,8T / 104B aktiv, 1M Kontext) mit Kimi Delta Attention & LatentMoE.',
+    fr: 'Kimi K3.1 Pro (2,8T / 104B actifs, 1M) : attention KDA et LatentMoE de frontière.',
+  },
+
+  // === Embedding Models ===
+  'qwen3-embedding-0.6b': {
+    en: 'Ultra-lightweight 0.6B multilingual embedding (32K ctx, MRL): ideal for low-VRAM RAG sidecars.',
+    zh: '超轻量 0.6B 多语种嵌入模型（32K 上下文 / MRL 可变维度）：仅需 ~2 GB 显存即可与大模型同卡共驻。',
+    ja: '超軽量0.6B多言語埋め込みモデル（32K）。低VRAMでLLMと同居可能。',
+    es: 'Embedding multilingüe ultraligero de 0.6B (32K): ideal para RAG junto a un LLM.',
+    de: 'Ultraleichtes 0,6B-Embedding (32K Kontext): ideal als sparsamer RAG-Begleiter.',
+    fr: 'Embedding multilingue ultra-léger 0,6B (32K) : idéal en sidecar RAG basse VRAM.',
+  },
+  'bge-m3': {
+    en: 'Industry-standard hybrid embedder supporting dense, sparse (BM25), and ColBERT multi-vector retrieval.',
+    zh: '智源经典三合一混合检索嵌入：同时输出稠密、稀疏与多向量，适配 Milvus / Qdrant / PGVector。',
+    ja: '密・疎・マルチベクトルのハイブリッド検索に対応する定番埋め込みモデル。',
+    es: 'Estándar de recuperación híbrida (denso, disperso y ColBERT) con solo 0.57B.',
+    de: 'Bewährtes Hybrid-Embedding für Dense-, Sparse- und ColBERT-Vektorsuche.',
+    fr: 'Référence de recherche hybride (dense, éparse et ColBERT) très légère.',
+  },
+  'jina-embeddings-v3': {
+    en: 'Compact task-adaptive multilingual embedder (8K ctx) with LoRA task adapters for search & clustering.',
+    zh: '紧凑型多任务嵌入模型（8K 上下文）：内置任务适配，擅长跨语种检索、分类与文本聚类。',
+    ja: 'タスク適応型コンパクト埋め込みモデル（8K）。検索・分類・クラスタリングに好適。',
+    es: 'Embedding multilingüe adaptable por tarea (8K) para búsqueda y agrupación.',
+    de: 'Kompaktes Multi-Task-Embedding (8K) für Suche, Klassifikation und Clustering.',
+    fr: 'Embedding multilingue compact (8K) adapté à la recherche et au clustering.',
+  },
+  'jina-embeddings-v5-nano': {
+    en: 'Jina v5 Omni Nano (0.95B, 32K ctx): multimodal text+image embeddings for lightweight RAG sidecars.',
+    zh: 'Jina v5 Omni Nano（0.95B / 32K）：新一代多模态图文嵌入模型，低显存即可构建跨模态知识库。',
+    ja: 'Jina v5 Omni Nano（0.95B・32K）。テキスト＋画像の軽量マルチモーダル埋め込みモデル。',
+  },
+  'jina-embeddings-v5-small': {
+    en: 'Jina v5 Omni Small (1.56B, 32K ctx): high-recall multilingual & visual document retrieval embeddings.',
+    zh: 'Jina v5 Omni Small（1.56B / 32K）：高召回多语种与图文混合文档检索嵌入主力。',
+    ja: 'Jina v5 Omni Small（1.56B・32K）。高精度な多言語・視覚ドキュメント検索向け埋め込み。',
+  },
+  'qwen3-embedding-4b': {
+    en: 'High-accuracy 4B multilingual & code embedder (32K ctx, 2560-d MRL) balancing RAG precision and speed.',
+    zh: '高性价比 4B 嵌入主力（32K 上下文 / 2560 维 MRL）：兼顾企业知识库、代码检索精度与吞吐。',
+    ja: '高精度4B多言語・コード埋め込みモデル（32K）。RAG精度と速度の好バランス。',
+    es: 'Embedding 4B de alta precisión para texto y código (32K) con gran equilibrio en RAG.',
+    de: 'Präzises 4B-Embedding für Text & Code (32K) mit optimaler Balance für RAG.',
+    fr: 'Embedding 4B haute précision texte & code (32K) équilibrant qualité et vitesse.',
+  },
+  'qwen3-embedding-8b': {
+    en: 'MTEB top-ranked 8B multilingual embedding flagship (32K ctx, 4096-d MRL) for maximum RAG recall.',
+    zh: 'MTEB 多语种榜首级 8B 嵌入旗舰（32K 上下文 / MRL）：追求最高召回率的知识库与代码搜索首选。',
+    ja: 'MTEB多言語トップクラスの8B埋め込みフラッグシップ。最高精度のRAG検索向け。',
+    es: 'Embedding insignia 8B líder en MTEB multilingüe (32K) para máxima recuperación RAG.',
+    de: 'MTEB-Spitzenmodell (8B, 32K) für maximale Abrufgenauigkeit in großen RAG-Systemen.',
+    fr: 'Embedding phare 8B au sommet de MTEB (32K) pour un rappel RAG maximal.',
+  },
+
+  // === Reranker Models ===
+  'bge-reranker-v2-m3': {
+    en: 'Lightweight multilingual cross-encoder reranker (0.57B) that sharply boosts RAG top-k precision.',
+    zh: '轻量多语种交叉编码重排标配（0.57B）：极低显存开销即可大幅消除向量初筛误召回。',
+    ja: '軽量・高精度な多言語リランカー（0.57B）。RAG検索結果の精度を大幅に改善。',
+    es: 'Reranker multilingüe ligero (0.57B) que mejora drásticamente la precisión top-k.',
+    de: 'Leichter mehrsprachiger Reranker (0,57B) zur deutlichen Steigerung der RAG-Präzision.',
+    fr: 'Reranker multilingue léger (0,57B) améliorant nettement la précision top-k RAG.',
+  },
+  'jina-reranker-v3.5': {
+    en: 'Listwise speed-king reranker (0.6B, 32K ctx): scores multiple passages concurrently with minimal latency.',
+    zh: 'Jina 列表式高速重排（0.6B / 32K）：支持多段落并发打分，延迟极低，适合全量线上生产检索。',
+    ja: '複数候補を同時評価する超低遅延リストワイズ・リランカー（0.6B・32K）。',
+    es: 'Reranker listwise ultrarrápido (0.6B, 32K) que evalúa múltiples pasajes en paralelo.',
+    de: 'Ultraschneller Listwise-Reranker (0,6B, 32K) für parallele Bewertung in Produktion.',
+    fr: 'Reranker listwise ultra-rapide (0,6B, 32K) évaluant plusieurs passages en parallèle.',
+  },
+  'qwen3-reranker-0.6b': {
+    en: 'Fast 0.6B cross-encoder reranker (32K ctx) pairing natively with Qwen3-Embedding pipelines.',
+    zh: '轻量 0.6B 重排模型（32K 上下文）：与 Qwen3-Embedding 天然配套，低延迟过滤长文档候选集。',
+    ja: 'Qwen3-Embeddingと相性抜群の軽量0.6Bリランカー（32K）。',
+    es: 'Reranker rápido de 0.6B (32K) diseñado para combinarse con Qwen3-Embedding.',
+    de: 'Schneller 0,6B-Reranker (32K), optimal abgestimmt auf Qwen3-Embedding.',
+    fr: 'Reranker rapide 0,6B (32K) conçu pour accompagner Qwen3-Embedding.',
+  },
+  'qwen3-reranker-4b': {
+    en: 'High-precision 4B instruction reranker (32K ctx) for complex domain, legal, and code retrieval.',
+    zh: '高精度 4B 指令重排（32K 上下文）：擅长法律、金融与复杂代码场景的深度语义相关性精排。',
+    ja: '専門分野・法務・コード検索で高い精度を誇る4B指示型リランカー（32K）。',
+    es: 'Reranker de 4B de alta precisión (32K) para dominios técnicos, legales y código.',
+    de: 'Hochpräziser 4B-Reranker (32K) für Fachdokumente, Recht und Code-Suche.',
+    fr: 'Reranker 4B haute précision (32K) pour documents juridiques, métiers et code.',
+  },
+  'qwen3-reranker-8b': {
+    en: 'Top-tier 8B deep semantic reranker (32K ctx) delivering state-of-the-art nDCG ranking accuracy.',
+    zh: '旗舰级 8B 深度语义精排（32K 上下文）：复杂逻辑与长文档多跳检索场景下准确度天花板。',
+    ja: '最高峰のnDCG精度を達成する8Bフラッグシップ・リランカー（32K）。',
+    es: 'Reranker semántico insignia de 8B (32K) con máxima precisión nDCG en RAG.',
+    de: 'Spitzen-Reranker (8B, 32K) für maximale Relevanz-Sortierung bei komplexen Fragen.',
+    fr: 'Reranker sémantique phare 8B (32K) offrant une précision de classement de pointe.',
+  },
+
+  // === Image & Video Models ===
+  'flux-2-dev': {
+    en: 'Next-gen 32B diffusion flagship for ultra-detailed typography, photorealism, and complex scenes.',
+    zh: '新一代 32B 旗舰生图：极致写实细节、精准文字排版与复杂构图控制。',
+  },
+  'flux-1-dev': {
+    en: 'Industry favorite 12B text-to-image model balancing photorealistic quality and LoRA support.',
+    zh: '社区生态最丰富的 12B 主力生图模型，写实质感与 LoRA 扩展极佳。',
+  },
+  'flux-1-schnell': {
+    en: '4-step distilled Apache 2.0 image generator for near-instant local drafts.',
+    zh: '4 步极速出图（Apache 2.0 商用友好），适合快速草图与批量生图。',
+  },
+  'qwen-image': {
+    en: '20B multimodal image generator excelling at accurate Chinese & English poster typography.',
+    zh: '通义 20B 文生图：中英文海报文字渲染极度精准，适合电商与设计排版。',
+  },
+  'hunyuan-image-2.1': {
+    en: 'Tencent HunyuanImage 2.1 (17B): native 2K aesthetics with strong Chinese prompt fidelity.',
+    zh: '腾讯混元生图 2.1（17B）：原生高画质与极强中文提示词语义还原。',
+  },
+  'sd-3.5-large': {
+    en: 'Versatile 8.1B image model running smoothly on 12–16 GB desktop GPUs.',
+    zh: '8.1B 通用文生图主力，12–16 GB 桌面显卡即可流畅出图。',
+  },
+  'sdxl-1.0': {
+    en: 'Lightweight 3.5B classic with massive community checkpoints for 8 GB GPUs.',
+    zh: '轻量经典 3.5B 架构，8 GB 显存友好，拥有海量二次元与写实微调权重。',
+  },
+  'z-image-turbo': {
+    en: 'Fast 6B Apache 2.0 image generator optimized for low-VRAM consumer GPUs.',
+    zh: '通义极速 6B 生图模型，消费级显存即可高速批量出图。',
+  },
+  'wan2.2-14b': {
+    en: 'Flagship 14B open video generator for cinematic 720p/1080p motion and image-to-video.',
+    zh: '阿里万相 2.2 旗舰 14B 视频模型：电影级运镜、图生视频与物理一致性出色。',
+  },
+  'wan2.2-5b': {
+    en: 'Compact 5B video generator bringing local 720p T2V/I2V to 12–16 GB GPUs.',
+    zh: '轻量 5B 视频模型，12–16 GB 消费级显卡即可本地体验文生/图生视频。',
+  },
+  'hunyuan-video-13b': {
+    en: 'Tencent 13B open video model known for realistic lighting and fluid character motion.',
+    zh: '腾讯混元 13B 开源视频生成：写实光影与流畅人物动态表现优秀。',
+  },
+  'ltx-video-13b': {
+    en: 'High-speed real-time video diffusion model suited for rapid storyboard iteration.',
+    zh: '超高速实时视频扩散模型，适合分镜预演与快速迭代创作。',
+  },
+  'cogvideox-5b': {
+    en: 'Accessible 5B open video generator from Zhipu for 12–16 GB GPUs.',
+    zh: '智谱轻量 5B 视频生成模型，低显存门槛即可本地跑通视频生成。',
+  },
+  'skyreels-v2-14b': {
+    en: '14B film-style video model focused on multi-shot continuity and storytelling.',
+    zh: '14B 影视级叙事视频模型，专注多镜头连贯性与人物表现。',
+  },
+};
+
+export function getModelHint(modelId: string, locale: Locale): string {
+  const entry = MODEL_HINTS[modelId];
+  if (!entry) {
+    return locale === 'zh'
+      ? '自定义导入的开源模型：可根据上方显存估算判断是否适合当前硬件部署。'
+      : 'Custom imported open-weight model evaluated directly from its config.json.';
+  }
+  return entry[locale] ?? entry.en;
+}

@@ -1,6 +1,17 @@
-import { Check, Copy, Download, RotateCcw, X } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
-import type { TranslationDict } from '../i18n/translations';
+import { Copy, Download, RotateCcw } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { toast } from 'sonner';
+import { Button } from '@/components/ui/button';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import type { TranslationDict } from '@/i18n/translations';
+
+const SAMPLE_TOKENS = [
+  'Memory', ' bandwidth', ' governs', ' autoregressive', ' LLM', ' generation', ' speed.',
+  ' Every', ' output', ' token', ' requires', ' reading', ' active', ' weights', ' plus',
+  ' KV', ' cache', ' from', ' VRAM', ' into', ' compute', ' cores.', ' Smaller', ' 4-bit',
+  ' weights', ' and', ' sparse', ' MoE', ' layers', ' stream', ' dramatically', ' faster.',
+];
 
 interface SpeedSimulatorModalProps {
   open: boolean;
@@ -21,120 +32,86 @@ export function SpeedSimulatorModal({
   modelName,
   hardwareName,
 }: SpeedSimulatorModalProps) {
-  const [displayedCount, setDisplayedCount] = useState(0);
   const [phase, setPhase] = useState<'prefill' | 'streaming' | 'done'>('prefill');
+  const [tokenIndex, setTokenIndex] = useState(0);
   const [runId, setRunId] = useState(0);
-  const timerRef = useRef<number | null>(null);
-
-  // Split sample text into token-like chunks (~4 chars / word piece)
-  const chunks = t.speedSimSampleText.match(/\S+\s*|[\u4e00-\u9fff\u3040-\u30ff]/g) ?? [t.speedSimSampleText];
 
   useEffect(() => {
     if (!open) return;
-    setDisplayedCount(0);
     setPhase('prefill');
+    setTokenIndex(0);
 
-    const ttftMs = Math.min(3000, Math.max(200, Math.round(firstReplySec * 1000)));
-    const msPerToken = Math.max(8, Math.round(1000 / Math.max(1, tokensPerSec)));
-
-    const startTimeout = window.setTimeout(() => {
+    const ttftMs = Math.min(3500, Math.max(180, firstReplySec * 1000));
+    let intervalId: ReturnType<typeof setInterval> | null = null;
+    const prefillTimer = setTimeout(() => {
       setPhase('streaming');
-      let idx = 0;
-      timerRef.current = window.setInterval(() => {
-        idx += 1;
-        setDisplayedCount(idx);
-        if (idx >= chunks.length) {
-          if (timerRef.current) window.clearInterval(timerRef.current);
-          setPhase('done');
-        }
+      const msPerToken = Math.max(12, Math.round(1000 / Math.max(1, tokensPerSec)));
+      intervalId = setInterval(() => {
+        setTokenIndex((prev) => {
+          if (prev + 1 >= SAMPLE_TOKENS.length) {
+            if (intervalId) clearInterval(intervalId);
+            setPhase('done');
+            return SAMPLE_TOKENS.length;
+          }
+          return prev + 1;
+        });
       }, msPerToken);
     }, ttftMs);
 
     return () => {
-      window.clearTimeout(startTimeout);
-      if (timerRef.current) window.clearInterval(timerRef.current);
+      clearTimeout(prefillTimer);
+      if (intervalId) clearInterval(intervalId);
     };
-  }, [open, tokensPerSec, firstReplySec, runId, t.speedSimSampleText]);
-
-  if (!open) return null;
+  }, [open, tokensPerSec, firstReplySec, runId]);
 
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="speed-modal-title"
-      className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4"
-      onClick={onClose}
-    >
-      <div
-        className="bg-white rounded-[24px] max-w-xl w-full p-6 shadow-2xl space-y-4"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <div className="flex items-start justify-between gap-4">
-          <div>
-            <h3 id="speed-modal-title" className="font-display text-lg font-bold text-[#18181B]">
-              {t.speedSimTitle}
-            </h3>
-            <p className="text-xs text-zinc-500 mt-0.5">
-              {t.speedSimSubtitle
-                .replace('{speed}', String(Math.round(tokensPerSec)))
-                .replace('{ttft}', firstReplySec.toFixed(1))}
-            </p>
-            <p className="text-xs font-mono text-zinc-500 mt-1">
-              {modelName} · {hardwareName}
-            </p>
-          </div>
-          <button
-            type="button"
-            aria-label={t.speedSimClose}
-            onClick={onClose}
-            className="w-8 h-8 rounded-full bg-[#F4F4F5] hover:bg-zinc-200 flex items-center justify-center text-zinc-700 cursor-pointer"
-          >
-            <X className="w-4 h-4" />
-          </button>
-        </div>
+    <Dialog open={open} onOpenChange={(next) => !next && onClose()}>
+      <DialogContent className="sm:max-w-lg rounded-2xl p-5 bg-white">
+        <DialogHeader>
+          <DialogTitle className="font-display text-base font-semibold text-[#1D1D1F]">
+            {t.speedSimTitle}
+          </DialogTitle>
+          <DialogDescription className="text-xs text-[#6E6E73]">
+            {modelName} · {hardwareName} ·{' '}
+            <span className="font-mono font-semibold text-[#0071E3]">{Math.round(tokensPerSec)} tok/s</span>
+          </DialogDescription>
+        </DialogHeader>
 
-        <div className="bg-[#F4F4F5] rounded-2xl p-4 text-xs text-zinc-700 font-medium">
-          {t.speedSimPrompt}
-        </div>
-
-        <div className="bg-[#18181B] text-zinc-100 rounded-2xl p-5 min-h-[168px] text-sm leading-relaxed font-sans">
+        <div className="min-h-[140px] rounded-xl bg-[#F5F5F7] border border-black/[0.06] p-4 font-mono text-xs sm:text-sm leading-relaxed text-[#1D1D1F]">
           {phase === 'prefill' ? (
-            <span className="text-zinc-400 font-mono text-xs">{t.speedSimWaiting}</span>
+            <span className="text-[#6E6E73] animate-pulse">
+              {t.firstReply}: {firstReplySec.toFixed(1)}s…
+            </span>
           ) : (
-            <p>
-              {chunks.slice(0, displayedCount).join('')}
+            <>
+              <span>{SAMPLE_TOKENS.slice(0, tokenIndex).join('')}</span>
               {phase === 'streaming' && (
-                <span className="inline-block w-2 h-4 bg-[#F5821F] ml-0.5 align-middle" />
+                <span className="inline-block w-1.5 h-4 ml-0.5 bg-[#0071E3] align-middle animate-pulse" />
               )}
-            </p>
+            </>
           )}
         </div>
 
-        <div className="flex items-center justify-between pt-1">
-          <span className="text-xs font-mono tabular-nums text-zinc-500">
-            {displayedCount} / {chunks.length} tokens · {Math.round(tokensPerSec)} tok/s
-          </span>
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => setRunId((n) => n + 1)}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#F4F4F5] hover:bg-zinc-200 text-xs font-semibold text-[#18181B] cursor-pointer"
-            >
-              <RotateCcw className="w-3.5 h-3.5" />
-              <span>{t.speedSimRestart}</span>
-            </button>
-            <button
-              type="button"
-              onClick={onClose}
-              className="px-4 py-2 rounded-xl bg-[#F5821F] hover:bg-[#E07010] text-xs font-semibold text-white cursor-pointer"
-            >
-              {t.speedSimClose}
-            </button>
-          </div>
+        <div className="flex items-center justify-end gap-2">
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={() => setRunId((r) => r + 1)}
+            className="rounded-xl text-xs cursor-pointer"
+          >
+            <RotateCcw className="w-3.5 h-3.5" />
+            <span>{t.speedSimRestart}</span>
+          </Button>
+          <Button
+            size="sm"
+            onClick={onClose}
+            className="rounded-xl text-xs bg-[#0071E3] hover:bg-[#0077ED] text-white cursor-pointer"
+          >
+            {t.speedSimClose}
+          </Button>
         </div>
-      </div>
-    </div>
+      </DialogContent>
+    </Dialog>
   );
 }
 
@@ -147,18 +124,16 @@ interface ReportModalProps {
 }
 
 export function ReportModal({ open, onClose, t, markdownReport, jsonPayload }: ReportModalProps) {
-  const [copied, setCopied] = useState(false);
-
-  if (!open) return null;
+  const [tab, setTab] = useState<'md' | 'json'>('md');
+  const activeText = tab === 'md' ? markdownReport : JSON.stringify(jsonPayload, null, 2);
 
   const handleCopy = async () => {
     try {
-      await navigator.clipboard.writeText(markdownReport);
+      await navigator.clipboard.writeText(activeText);
     } catch {
       // ignore
     }
-    setCopied(true);
-    setTimeout(() => setCopied(false), 1800);
+    toast.success(t.copiedToast);
   };
 
   const handleDownloadJson = () => {
@@ -166,63 +141,60 @@ export function ReportModal({ open, onClose, t, markdownReport, jsonPayload }: R
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = 'vram-validation-report.json';
+    a.download = 'vram-report.json';
     a.click();
     URL.revokeObjectURL(url);
   };
 
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="report-modal-title"
-      className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4"
-      onClick={onClose}
-    >
-      <div
-        className="bg-white rounded-[24px] max-w-2xl w-full p-6 shadow-2xl space-y-4"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <div className="flex items-start justify-between gap-4">
-          <div>
-            <h3 id="report-modal-title" className="font-display text-lg font-bold text-[#18181B]">
-              {t.reportTitle}
-            </h3>
-            <p className="text-xs text-zinc-500 mt-0.5">{t.reportSubtitle}</p>
-          </div>
-          <button
-            type="button"
-            aria-label={t.speedSimClose}
-            onClick={onClose}
-            className="w-8 h-8 rounded-full bg-[#F4F4F5] hover:bg-zinc-200 flex items-center justify-center text-zinc-700 cursor-pointer"
-          >
-            <X className="w-4 h-4" />
-          </button>
-        </div>
+    <Dialog open={open} onOpenChange={(next) => !next && onClose()}>
+      <DialogContent className="sm:max-w-2xl rounded-2xl p-5 bg-white">
+        <DialogHeader>
+          <DialogTitle className="font-display text-base font-semibold text-[#1D1D1F]">
+            {t.reportTitle}
+          </DialogTitle>
+          <DialogDescription className="text-xs text-[#6E6E73]">
+            {t.reportSubtitle}
+          </DialogDescription>
+        </DialogHeader>
 
-        <pre className="bg-[#18181B] text-zinc-100 rounded-2xl p-4 text-xs font-mono overflow-x-auto max-h-[340px] leading-relaxed whitespace-pre-wrap">
-          {markdownReport}
-        </pre>
+        <Tabs value={tab} onValueChange={(v) => setTab(v as 'md' | 'json')} className="space-y-3">
+          <TabsList className="bg-[#F2F2F7] rounded-xl p-1 h-8">
+            <TabsTrigger value="md" className="text-xs rounded-lg px-3">
+              Markdown
+            </TabsTrigger>
+            <TabsTrigger value="json" className="text-xs rounded-lg px-3">
+              JSON
+            </TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="md" className="mt-0">
+            <pre className="max-h-[360px] overflow-auto rounded-xl bg-[#F5F5F7] border border-black/[0.06] p-4 font-mono text-xs text-[#1D1D1F] whitespace-pre-wrap picker-scroll">
+              {markdownReport}
+            </pre>
+          </TabsContent>
+          <TabsContent value="json" className="mt-0">
+            <pre className="max-h-[360px] overflow-auto rounded-xl bg-[#F5F5F7] border border-black/[0.06] p-4 font-mono text-xs text-[#1D1D1F] whitespace-pre-wrap picker-scroll">
+              {JSON.stringify(jsonPayload, null, 2)}
+            </pre>
+          </TabsContent>
+        </Tabs>
 
         <div className="flex flex-wrap items-center justify-end gap-2">
-          <button
-            type="button"
-            onClick={handleDownloadJson}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#F4F4F5] hover:bg-zinc-200 text-xs font-semibold text-[#18181B] cursor-pointer"
-          >
+          <Button variant="secondary" size="sm" onClick={handleDownloadJson} className="rounded-xl text-xs cursor-pointer">
             <Download className="w-3.5 h-3.5" />
             <span>{t.reportDownloadJson}</span>
-          </button>
-          <button
-            type="button"
+          </Button>
+          <Button
+            size="sm"
             onClick={handleCopy}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#F5821F] hover:bg-[#E07010] text-xs font-semibold text-white cursor-pointer"
+            className="rounded-xl text-xs bg-[#0071E3] hover:bg-[#0077ED] text-white cursor-pointer"
           >
-            {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
-            <span>{copied ? t.copiedBtn : t.reportCopyMd}</span>
-          </button>
+            <Copy className="w-3.5 h-3.5" />
+            <span>{t.reportCopyMd}</span>
+          </Button>
         </div>
-      </div>
-    </div>
+      </DialogContent>
+    </Dialog>
   );
 }
